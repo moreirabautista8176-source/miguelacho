@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizzería Migelacho - Pedidos en Línea</title>
+    <!-- Tailwind CSS para el diseño visual -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons para una interfaz moderna -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;850&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Outfit', sans-serif;
+        }
+        /* Animación de pulso lento para elementos activos */
+        .glow-orange {
+            box-shadow: 0 0 15px rgba(249, 115, 22, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 min-h-screen flex flex-col md:flex-row">
+
+    <!-- BARRA LATERAL DE NAVEGACIÓN -->
+    <aside class="w-full md:w-80 bg-stone-900 text-stone-100 flex flex-col border-r border-stone-800 shadow-2xl z-25">
+        <!-- Logotipo de la Pizzería -->
+        <div class="p-6 border-b border-stone-800 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-orange-500 rounded-2xl shadow-lg animate-bounce" style="animation-duration: 3s">
+                    <i data-lucide="pizza" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black tracking-wider text-orange-500 uppercase">Migelacho</h1>
+                    <p class="text-xs text-stone-400">Pizzería & Rincón Italiano</p>
+                </div>
+            </div>
+            <!-- Botón de Menú Móvil -->
+            <button id="mobile-menu-btn" class="md:hidden p-2 text-stone-300 hover:bg-stone-800 rounded-lg">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </div>
+
+        <!-- Secciones de Navegación -->
+        <nav id="nav-menu" class="hidden md:flex flex-col gap-1.5 p-4 flex-1">
+            <button onclick="switchTab('menu')" id="btn-tab-menu" class="tab-btn flex items-center justify-between px-4 py-3 rounded-xl bg-orange-600 text-white font-semibold transition-all duration-200">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="cooking-pot" class="w-5 h-5"></i>
+                    <span>Carta y Pizzas</span>
+                </div>
+                <span class="text-xs bg-orange-800 px-2 py-0.5 rounded-full">Menú</span>
+            </button>
+
+            <button onclick="switchTab('combos')" id="btn-tab-combos" class="tab-btn flex items-center justify-between px-4 py-3 rounded-xl text-stone-300 font-semibold transition-all duration-200 hover:bg-stone-800 hover:text-white">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    <span>Combos del Chef</span>
+                </div>
+                <span class="text-[10px] bg-red-600/30 text-red-400 px-2 py-0.5 rounded-full font-bold">PROMO</span>
+            </button>
+
+            <button onclick="switchTab('chat')" id="btn-tab-chat" class="tab-btn flex items-center justify-between px-4 py-3 rounded-xl text-stone-300 font-semibold transition-all duration-200 hover:bg-stone-800 hover:text-white">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="bot" class="w-5 h-5"></i>
+                    <span>Migelacho Bot IA</span>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+            </button>
+
+            <button onclick="switchTab('horario')" id="btn-tab-horario" class="tab-btn flex items-center justify-between px-4 py-3 rounded-xl text-stone-300 font-semibold transition-all duration-200 hover:bg-stone-800 hover:text-white">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="clock" class="w-5 h-5"></i>
+                    <span>Horario e Info</span>
+                </div>
+            </button>
+        </nav>
+
+        <!-- Widget de Estado Local y Horario -->
+        <div class="hidden md:block p-6 border-t border-stone-800 text-xs text-stone-400 space-y-3">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="font-semibold text-stone-300">¡Abiertos Ahora!</span>
+            </div>
+            <p>Atención todos los días de 10:00 AM a 10:00 PM. ¡Ingredientes frescos siempre!</p>
+        </div>
+    </aside>
+
+    <!-- ÁREA DE CONTENIDO PRINCIPAL -->
+    <main class="flex-1 flex flex-col min-h-[calc(100vh-80px)] md:min-h-screen relative overflow-hidden">
+        
+        <!-- CABECERA SUPERIOR -->
+        <header class="bg-white border-b border-stone-200 px-6 py-4 flex items-center justify-between shadow-sm z-10">
+            <div>
+                <h2 id="section-title" class="text-xl font-bold text-stone-800">Menú y Armado de Pizza</h2>
+                <p id="section-subtitle" class="text-xs text-stone-500">Escoge el tamaño de tu masa, agrega tus ingredientes favoritos y ordena</p>
+            </div>
+            
+            <!-- Botón del Carrito en Cabecera -->
+            <button onclick="toggleCartDrawer()" class="relative p-2.5 bg-orange-100 text-orange-700 hover:bg-orange-200 transition-colors rounded-xl flex items-center gap-2 font-bold text-sm">
+                <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                <span class="hidden sm:inline">Mi Pedido</span>
+                <span id="cart-badge" class="absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[11px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white">0</span>
+            </button>
+        </header>
+
+        <!-- CONTENEDOR DE SECCIONES (TABS) -->
+        <div class="flex-1 relative overflow-y-auto bg-stone-100">
+
+            <!-- SECCIÓN 1: MENÚ Y PERSONALIZADOR DE PIZZAS -->
+            <section id="sec-menu" class="tab-content p-6 max-w-6xl mx-auto space-y-6">
+                <!-- Banner Especial -->
+                <div class="bg-gradient-to-r from-orange-500 to-amber-500 text-white p-6 rounded-3xl shadow-md relative overflow-hidden flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div class="space-y-1">
+                        <span class="text-xs font-black tracking-widest uppercase bg-orange-700/40 px-2.5 py-1 rounded-md">Hechas a mano al horno de piedra</span>
+                        <h3 class="text-2xl font-black">¿La quieres a tu manera?</h3>
+                        <p class="text-sm text-orange-100">Escoge una base o personalízala con ingredientes extra a sólo $0.50 cada uno.</p>
+                    </div>
+                    <button onclick="scrollToCustomizer()" class="bg-white text-orange-700 font-bold px-5 py-2.5 rounded-xl text-xs hover:bg-stone-50 transition-all shadow-sm">
+                        Personalizar Pizza
+                    </button>
+                </div>
+
+                <!-- Tamaños Clásicos -->
+                <div>
+                    <h4 class="text-md font-extrabold text-stone-800 mb-4 flex items-center gap-2">
+                        <i data-lucide="pizza" class="w-5 h-5 text-orange-500"></i>
+                        <span>Pizzas Individuales y Familiares</span>
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <!-- Pizza Personal -->
+                        <div class="bg-white border border-stone-200 rounded-3xl p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+                            <div>
+                                <span class="text-[10px] font-bold text-orange-600 uppercase tracking-wider bg-orange-50 px-2 py-0.5 rounded">Rápido e Individual</span>
+                                <h5 class="font-bold text-stone-800 text-lg mt-2">Pizza Personal</h5>
+                                <p class="text-xs text-stone-500 mt-1">Perfecta para calmar el antojo de forma individual. Incluye salsa y queso mozzarella.</p>
+                            </div>
+                            <div class="flex items-center justify-between mt-5 pt-3 border-t border-stone-100">
+                                <span class="font-extrabold text-stone-800 text-xl">$3.00</span>
+                                <button onclick="addToCart('Pizza Personal', 3.00)" class="p-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl transition-colors">
+                                    <i data-lucide="plus" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Pizza Mediana -->
+                        <div class="bg-white border border-stone-200 rounded-3xl p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+                            <div>
+                                <span class="text-[10px] font-bold text-orange-600 uppercase tracking-wider bg-orange-50 px-2 py-0.5 rounded">Para Compartir</span>
+                                <h5 class="font-bold text-stone-800 text-lg mt-2">Pizza Mediana</h5>
+                                <p class="text-xs text-stone-500 mt-1">Ideal para 2 personas. Deliciosa masa fresca artesanal con borde crujiente.</p>
+                            </div>
+                            <div class="flex items-center justify-between mt-5 pt-3 border-t border-stone-100">
+                                <span class="font-extrabold text-stone-800 text-xl">$6.00</span>
+                                <button onclick="addToCart('Pizza Mediana', 6.00)" class="p-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl transition-colors">
+                                    <i data-lucide="plus" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Pizza Familiar -->
+                        <div class="bg-white border border-stone-200 rounded-3xl p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+                            <div>
+                                <span class="text-[10px] font-bold text-orange-600 uppercase tracking-wider bg-orange-50 px-2 py-0.5 rounded">Favorita del Hogar</span>
+                                <h5 class="font-bold text-stone-800 text-lg mt-2">Pizza Familiar</h5>
+                                <p class="text-xs text-stone-500 mt-1">Nuestra pizza más vendida. Ideal para 3 o 4 personas en tus reuniones familiares.</p>
+                            </div>
+                            <div class="flex items-center justify-between mt-5 pt-3 border-t border-stone-100">
+                                <span class="font-extrabold text-stone-800 text-xl">$10.00</span>
+                                <button onclick="addToCart('Pizza Familiar', 10.00)" class="p-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl transition-colors">
+                                    <i data-lucide="plus" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Mega Pizza Familiar -->
+                        <div class="bg-white border border-stone-200 rounded-3xl p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+                            <div>
+                                <span class="text-[10px] font-bold text-red-600 uppercase tracking-wider bg-red-50 px-2 py-0.5 rounded">Para Fiestas</span>
+                                <h5 class="font-bold text-stone-800 text-lg mt-2">Mega Pizza Familiar</h5>
+                                <p class="text-xs text-stone-500 mt-1">Para verdaderos amantes de la pizza. Gigante y generosa con ingredientes.</p>
+                            </div>
+                            <div class="flex items-center justify-between mt-5 pt-3 border-t border-stone-100">
+                                <span class="font-extrabold text-stone-800 text-xl">$15.00</span>
+                                <button onclick="addToCart('Mega Pizza Familiar', 15.00)" class="p-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl transition-colors">
+                                    <i data-lucide="plus" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personalizador de Pizzas (Constructor Interactivo) -->
+                <div id="pizza-customizer" class="bg-white border border-stone-200 rounded-3xl p-6 md:p-8 shadow-sm space-y-6">
+                    <div>
+                        <h4 class="text-lg font-bold text-stone-800">🛠️ Arma tu Pizza a tu Gusto</h4>
+                        <p class="text-xs text-stone-500">Selecciona el tamaño base y marca los ingredientes que desees adicionar.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Paso 1: Tamaño -->
+                        <div class="space-y-4">
+                            <span class="text-xs font-bold text-orange-600 block uppercase tracking-wide">Paso 1: Elige el tamaño base</span>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="border-2 border-orange-500 bg-orange-50/50 p-4 rounded-2xl cursor-pointer flex flex-col justify-between hover:border-orange-500 transition-all relative">
+                                    <input type="radio" name="base-size" value="personal-3" checked onchange="updateCustomizerTotal()" class="absolute right-3 top-3 accent-orange-600">
+                                    <span class="font-bold text-stone-800 text-sm">Personal</span>
+                                    <span class="text-xs text-stone-500 font-semibold mt-1">$3.00</span>
+                                </label>
+                                <label class="border border-stone-200 p-4 rounded-2xl cursor-pointer flex flex-col justify-between hover:border-orange-300 transition-all relative">
+                                    <input type="radio" name="base-size" value="mediana-6" onchange="updateCustomizerTotal()" class="absolute right-3 top-3 accent-orange-600">
+                                    <span class="font-bold text-stone-800 text-sm">Mediana</span>
+                                    <span class="text-xs text-stone-500 font-semibold mt-1">$6.00</span>
+                                </label>
+                                <label class="border border-stone-200 p-4 rounded-2xl cursor-pointer flex flex-col justify-between hover:border-orange-300 transition-all relative">
+                                    <input type="radio" name="base-size" value="familiar-10" onchange="updateCustomizerTotal()" class="absolute right-3 top-3 accent-orange-600">
+                                    <span class="font-bold text-stone-800 text-sm">Familiar</span>
+                                    <span class="text-xs text-stone-500 font-semibold mt-1">$10.00</span>
+                                </label>
+                                <label class="border border-stone-200 p-4 rounded-2xl cursor-pointer flex flex-col justify-between hover:border-orange-300 transition-all relative">
+                                    <input type="radio" name="base-size" value="mega-15" onchange="updateCustomizerTotal()" class="absolute right-3 top-3 accent-orange-600">
+                                    <span class="font-bold text-stone-800 text-sm">Mega Familiar</span>
+                                    <span class="text-xs text-stone-500 font-semibold mt-1">$15.00</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Paso 2: Toppings -->
+                        <div class="space-y-4">
+                            <span class="text-xs font-bold text-orange-600 block uppercase tracking-wide">Paso 2: Toppings adicionales (+$0.50 c/u)</span>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="flex items-center gap-3 p-3 rounded-xl border border-stone-200 hover:bg-stone-50 cursor-pointer text-xs font-medium">
+                                    <input type="checkbox" value="Pepperoni" onchange="updateCustomizerTotal()" class="topping-chk rounded text-orange-600 focus:ring-orange-500 w-4 h-4">
+                                    <span>🥓 Pepperoni</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 rounded-xl border border-stone-200 hover:bg-stone-50 cursor-pointer text-xs font-medium">
+                                    <input type="checkbox" value="Jamón" onchange="updateCustomizerTotal()" class="topping-chk rounded text-orange-600 focus:ring-orange-500 w-4 h-4">
+                                    <span>🍖 Jamón</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 rounded-xl border border-stone-200 hover:bg-stone-50 cursor-pointer text-xs font-medium">
+                                    <input type="checkbox" value="Champiñones" onchange="updateCustomizerTotal()" class="topping-chk rounded text-orange-600 focus:ring-orange-500 w-4 h-4">
+                                    <span>🍄 Champiñones</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 rounded-xl border border-stone-200 hover:bg-stone-50 cursor-pointer text-xs font-medium">
+                                    <input type="checkbox" value="Piña" onchange="updateCustomizerTotal()" class="topping-chk rounded text-orange-600 focus:ring-orange-500 w-4 h-4">
+                                    <span>🍍 Piña</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 rounded-xl border border-stone-200 hover:bg-stone-50 cursor-pointer text-xs font-medium">
+                                    <input type="checkbox" value="Doble Queso" onchange="updateCustomizerTotal()" class="topping-chk rounded text-orange-600 focus:ring-orange-500 w-4 h-4">
+                                    <span>🧀 Doble Queso</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 rounded-xl border border-stone-200 hover:bg-stone-50 cursor-pointer text-xs font-medium">
+                                    <input type="checkbox" value="Pimientos" onchange="updateCustomizerTotal()" class="topping-chk rounded text-orange-600 focus:ring-orange-500 w-4 h-4">
+                                    <span>🫑 Pimientos</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botón de acción para el constructor -->
+                    <div class="flex items-center justify-between pt-5 border-t border-stone-100 flex-wrap gap-4 bg-orange-50/50 p-4 rounded-2xl">
+                        <div>
+                            <span class="text-xs text-stone-500 font-semibold">Resumen de tu pizza personalizada:</span>
+                            <div id="customizer-summary" class="text-xs font-bold text-stone-700">Pizza Personal (Base)</div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="text-right">
+                                <span class="text-xs text-stone-500 block">Total estimado</span>
+                                <span id="customizer-price" class="text-xl font-black text-orange-600">$3.00</span>
+                            </div>
+                            <button onclick="addCustomPizzaToCart()" class="bg-orange-600 hover:bg-orange-700 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-md text-sm flex items-center gap-2">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                                <span>Agregar al Pedido</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 2: COMBOS -->
+            <section id="sec-combos" class="tab-content hidden p-6 max-w-5xl mx-auto space-y-6">
+                <div class="text-center max-w-md mx-auto mb-8 space-y-2">
+                    <span class="text-xs font-extrabold uppercase bg-red-100 text-red-600 px-3 py-1 rounded-full">¡Súper Promociones!</span>
+                    <h3 class="text-2xl font-bold text-stone-800">Combos Diseñados para Ti</h3>
+                    <p class="text-xs text-stone-500">Ahorra en grande ordenando nuestros icónicos paquetes familiares y personales.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Combo 1 -->
+                    <div class="bg-white border border-stone-200 rounded-3xl p-6 shadow-sm relative overflow-hidden flex flex-col justify-between">
+                        <div class="absolute -right-12 -top-12 w-28 h-28 bg-red-500 rounded-full flex items-end justify-center pb-3 rotate-45">
+                            <span class="text-white text-[10px] font-black uppercase tracking-widest">2x1</span>
+                        </div>
+                        <div class="space-y-4">
+                            <span class="text-[10px] bg-red-50 text-red-600 px-2.5 py-1 rounded-md font-bold uppercase tracking-wider inline-block">Combo 1</span>
+                            <h4 class="font-extrabold text-stone-800 text-lg">2x1 Pizza Mediana</h4>
+                            <p class="text-xs text-stone-500 leading-relaxed">Llévate dos pizzas medianas artesanales de masa tradicional por un increíble precio especial.</p>
+                        </div>
+                        <div class="flex items-center justify-between mt-8 pt-4 border-t border-stone-100">
+                            <div>
+                                <span class="text-xs text-stone-400 line-through">$12.00</span>
+                                <span class="block text-xl font-extrabold text-stone-800">$10.00</span>
+                            </div>
+                            <button onclick="addToCart('Combo 1: 2x1 Pizza Mediana', 10.00)" class="bg-orange-500 hover:bg-orange-600 text-white font-bold px-4 py-2 rounded-xl text-xs transition-colors">
+                                Agregar Combo
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Combo 2 -->
+                    <div class="bg-white border border-stone-200 rounded-3xl p-6 shadow-sm relative overflow-hidden flex flex-col justify-between">
+                        <div class="absolute -right-12 -top-12 w-28 h-28 bg-orange-500 rounded-full flex items-end justify-center pb-3 rotate-45">
+                            <span class="text-white text-[10px] font-black uppercase tracking-widest">Ahorro</span>
+                        </div>
+                        <div class="space-y-4">
+                            <span class="text-[10px] bg-orange-50 text-orange-600 px-2.5 py-1 rounded-md font-bold uppercase tracking-wider inline-block">Combo 2</span>
+                            <h4 class="font-extrabold text-stone-800 text-lg">Combo Familiar</h4>
+                            <p class="text-xs text-stone-500 leading-relaxed">Incluye 1 Pizza Familiar grande recién horneada más 1 Gaseosa gigante para disfrutar.</p>
+                        </div>
+                        <div class="flex items-center justify-between mt-8 pt-4 border-t border-stone-100">
+                            <div>
+                                <span class="text-xs text-stone-400 line-through">$14.00</span>
+                                <span class="block text-xl font-extrabold text-stone-800">$12.00</span>
+                            </div>
+                            <button onclick="addToCart('Combo 2: Combo Familiar (Pizza + Gaseosa)', 12.00)" class="bg-orange-500 hover:bg-orange-600 text-white font-bold px-4 py-2 rounded-xl text-xs transition-colors">
+                                Agregar Combo
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Combo 3 -->
+                    <div class="bg-white border border-stone-200 rounded-3xl p-6 shadow-sm relative overflow-hidden flex flex-col justify-between">
+                        <div class="absolute -right-12 -top-12 w-28 h-28 bg-amber-500 rounded-full flex items-end justify-center pb-3 rotate-45">
+                            <span class="text-white text-[9px] font-black uppercase tracking-widest">Fiesta</span>
+                        </div>
+                        <div class="space-y-4">
+                            <span class="text-[10px] bg-amber-50 text-amber-600 px-2.5 py-1 rounded-md font-bold uppercase tracking-wider inline-block">Combo 3</span>
+                            <h4 class="font-extrabold text-stone-800 text-lg">Combo Mega Familiar</h4>
+                            <p class="text-xs text-stone-500 leading-relaxed">1 Mega Pizza Familiar de tamaño supremo más 2 refrescos grandes. Ideal para banquetes.</p>
+                        </div>
+                        <div class="flex items-center justify-between mt-8 pt-4 border-t border-stone-100">
+                            <div>
+                                <span class="text-xs text-stone-400 line-through">$21.00</span>
+                                <span class="block text-xl font-extrabold text-stone-800">$18.00</span>
+                            </div>
+                            <button onclick="addToCart('Combo 3: Mega Familiar + 2 Gaseosas', 18.00)" class="bg-orange-500 hover:bg-orange-600 text-white font-bold px-4 py-2 rounded-xl text-xs transition-colors">
+                                Agregar Combo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 3: CHATBOT INTELIGENTE -->
+            <section id="sec-chat" class="tab-content hidden flex flex-col h-full">
+                <!-- Caja de Mensajes -->
+                <div id="chat-box" class="flex-1 p-6 space-y-4 overflow-y-auto max-h-[calc(100vh-250px)]">
+                    <!-- Mensaje Inicial de Migelacho Bot -->
+                    <div class="flex gap-4 max-w-2xl">
+                        <div class="w-10 h-10 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center flex-shrink-0 font-bold shadow-sm">
+                            👨‍🍳
+                        </div>
+                        <div class="bg-white border border-stone-200 p-4 rounded-2xl shadow-sm space-y-2">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-orange-600 block">Migelacho Bot</span>
+                            <div class="text-stone-700 text-sm leading-relaxed space-y-2">
+                                <p><strong>¡Hola! Bienvenido a Pizzería Migelacho 🍕</strong></p>
+                                <p>Soy el asistente inteligente de la pizzería. Puedes consultarme por nuestros combos, nuestro menú, el horario de atención, o hacerme cualquier consulta gastronómica.</p>
+                                <p><em>Prueba seleccionando una de las sugerencias rápidas abajo o escríbeme directamente.</em></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones de Interacción Rápida -->
+                <div class="px-6 py-2 flex gap-2 overflow-x-auto bg-stone-100 border-t border-stone-200">
+                    <button onclick="quickMessage('¿Cuál es el menú de pizzas?')" class="bg-white text-xs text-stone-600 border border-stone-300 px-3.5 py-1.5 rounded-full hover:bg-orange-50 hover:text-orange-600 transition-colors whitespace-nowrap">🍕 Ver Menú</button>
+                    <button onclick="quickMessage('¿Qué combos y promociones tienen hoy?')" class="bg-white text-xs text-stone-600 border border-stone-300 px-3.5 py-1.5 rounded-full hover:bg-orange-50 hover:text-orange-600 transition-colors whitespace-nowrap">✨ Ver Combos</button>
+                    <button onclick="quickMessage('¿Cuál es su horario de atención?')" class="bg-white text-xs text-stone-600 border border-stone-300 px-3.5 py-1.5 rounded-full hover:bg-orange-50 hover:text-orange-600 transition-colors whitespace-nowrap">🕒 Horarios de apertura</button>
+                </div>
+
+                <!-- Caja de Entrada del Mensaje -->
+                <div class="p-4 bg-white border-t border-stone-200">
+                    <form onsubmit="handleChatSubmit(event)" class="max-w-4xl mx-auto flex gap-3">
+                        <input id="chat-input" type="text" placeholder="Escribe tu mensaje para Migelacho..." class="flex-1 border border-stone-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" autocomplete="off" required>
+                        <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white px-5 py-3 rounded-2xl font-bold text-sm transition-colors flex items-center gap-2">
+                            <span>Enviar</span>
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 4: HORARIOS E INFO -->
+            <section id="sec-horario" class="tab-content hidden p-6 max-w-4xl mx-auto space-y-6">
+                <div class="bg-white border border-stone-200 rounded-3xl p-6 md:p-8 shadow-sm space-y-6">
+                    <div class="text-center max-w-sm mx-auto space-y-2">
+                        <div class="w-16 h-16 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
+                            <i data-lucide="store" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-stone-800">Pizzería Migelacho</h3>
+                        <p class="text-xs text-stone-500">Las pizzas más crujientes preparadas diariamente con la mejor receta napolitana.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
+                        <div class="space-y-4">
+                            <h4 class="font-extrabold text-stone-800 text-sm flex items-center gap-2">
+                                <i data-lucide="clock" class="w-4 h-4 text-orange-500"></i>
+                                <span>Horario de Atención</span>
+                            </h4>
+                            <div class="bg-stone-50 p-4 rounded-2xl space-y-2 text-xs font-semibold text-stone-600">
+                                <div class="flex justify-between pb-2 border-b border-stone-200/60">
+                                    <span>Lunes a Domingo</span>
+                                    <span class="text-orange-600">10:00 AM - 10:00 PM</span>
+                                </div>
+                                <div class="flex justify-between py-1">
+                                    <span>Feriados Nacionales</span>
+                                    <span class="text-orange-600">10:00 AM - 08:00 PM</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <h4 class="font-extrabold text-stone-800 text-sm flex items-center gap-2">
+                                <i data-lucide="map-pin" class="w-4 h-4 text-orange-500"></i>
+                                <span>Encuéntranos o Contáctanos</span>
+                            </h4>
+                            <div class="bg-stone-50 p-4 rounded-2xl space-y-2 text-xs text-stone-600">
+                                <p>📍 <strong>Dirección:</strong> Av. Principal de las Américas, Sector El Sol.</p>
+                                <p>📞 <strong>Teléfono de Pedidos:</strong> +1 (555) 234-5678</p>
+                                <p>✉️ <strong>Soporte/Feedback:</strong> hola@migelachopizza.com</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- BANDEJA DESLIZANTE DEL CARRITO (CARRITO FLOTANTE) -->
+    <div id="cart-drawer" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden transition-opacity duration-300">
+        <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col">
+            <!-- Cabecera del Carrito -->
+            <div class="p-6 border-b border-stone-100 flex items-center justify-between bg-stone-900 text-white">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="shopping-bag" class="w-5 h-5 text-orange-400"></i>
+                    <h3 class="font-bold text-lg">Tu Pedido</h3>
+                </div>
+                <button onclick="toggleCartDrawer()" class="p-1.5 hover:bg-stone-800 rounded-lg text-stone-400 hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Contenido / Items -->
+            <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <!-- Se rellena dinámicamente -->
+            </div>
+
+            <!-- Pie del Carrito / Totales -->
+            <div class="p-6 border-t border-stone-100 bg-stone-50 space-y-4">
+                <div class="space-y-2">
+                    <div class="flex justify-between text-xs text-stone-500 font-semibold">
+                        <span>Subtotal de Pizzas</span>
+                        <span id="cart-subtotal">$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-stone-500 font-semibold">
+                        <span>Envío / Delivery</span>
+                        <span class="text-emerald-600">¡GRATIS!</span>
+                    </div>
+                    <div class="flex justify-between text-base font-extrabold text-stone-800 pt-2 border-t border-stone-200">
+                        <span>Total a Pagar</span>
+                        <span id="cart-total" class="text-orange-600">$0.00</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="clearCart()" class="py-3 border border-stone-200 text-stone-600 rounded-xl hover:bg-stone-100 transition-colors text-xs font-bold">
+                        Vaciar Pedido
+                    </button>
+                    <button onclick="checkoutOrder()" class="py-3 bg-orange-600 text-white rounded-xl hover:bg-orange-700 font-bold transition-colors text-xs shadow-md">
+                        Confirmar Pedido
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICACIONES TOAST -->
+    <div id="toast-container" class="fixed bottom-6 left-6 right-6 md:left-auto md:w-96 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- SCRIPT DE COMPORTAMIENTO PRINCIPAL -->
+    <script>
+        // Configuración IA
+        const apiKey = ""; 
+        const modelName = "gemini-2.5-flash-preview-09-2025";
+
+        // Mapeo offline rápido para replicar el comportamiento de tu script original
+        const respuestasOffline = {
+            "menu": `🧑‍🍳 **Menú de Pizzería Migelacho:**\n- 🍕 **Pizza Personal:** $3\n- 🍕 **Pizza Mediana:** $6\n- 🍕 **Pizza Familiar:** $10\n- 🍕 **Mega Pizza Familiar:** $15\n\n*(Puedes agregar toppings extras a cualquier pizza desde el panel interactivo por $0.50 cada uno)*`,
+            "menú": `🧑‍🍳 **Menú de Pizzería Migelacho:**\n- 🍕 **Pizza Personal:** $3\n- 🍕 **Pizza Mediana:** $6\n- 🍕 **Pizza Familiar:** $10\n- 🍕 **Mega Pizza Familiar:** $15\n\n*(Puedes agregar toppings extras a cualquier pizza desde el panel interactivo por $0.50 cada uno)*`,
+            "combo": `🍕 **Combos y Promociones Disponibles:**\n1. **2x1 Pizza Mediana** = $10\n2. **Combo Familiar** = Pizza Familiar + Gaseosa = $12\n3. **Combo Mega Familiar** = Mega Pizza Familiar + 2 Gaseosas = $18`,
+            "combos": `🍕 **Combos y Promociones Disponibles:**\n1. **2x1 Pizza Mediana** = $10\n2. **Combo Familiar** = Pizza Familiar + Gaseosa = $12\n3. **Combo Mega Familiar** = Mega Pizza Familiar + 2 Gaseosas = $18`,
+            "horario": `🕒 **Horario de Atención:**\nAbrimos todos los días (incluyendo fines de semana) de **10:00 AM a 10:00 PM**.`,
+            "hola": `👋 **¡Hola! Bienvenido a Pizzería Migelacho**\n¿Qué te provoca hoy? Puedes escribir **menú**, **combos** u **horario** para ayudarte rápido, o preguntarme por recomendaciones de ingredientes.`,
+            "salir": `Migelacho Bot: ¡Gracias por visitarnos! Vuelve pronto por las mejores pizzas.`
+        };
+
+        // Estado del Carrito de Compras
+        let cart = [];
+
+        // Inicialización de la aplicación al cargar
+        window.onload = function() {
+            lucide.createIcons();
+            updateCustomizerTotal();
+            setupMobileNav();
+        };
+
+        // GESTIÓN DE TABS (Secciones)
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            
+            const activeSec = document.getElementById(`sec-${tabId}`);
+            if (activeSec) activeSec.classList.remove('hidden');
+
+            // Actualizar estilo botones
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn flex items-center justify-between px-4 py-3 rounded-xl text-stone-300 font-semibold transition-all duration-200 hover:bg-stone-800 hover:text-white";
+            });
+
+            const activeBtn = document.getElementById(`btn-tab-${tabId}`);
+            if (activeBtn) {
+                activeBtn.className = "tab-btn flex items-center justify-between px-4 py-3 rounded-xl bg-orange-600 text-white font-semibold transition-all duration-200";
+            }
+
+            // Cambiar Título Principal de Cabecera
+            const hTitle = document.getElementById('section-title');
+            const hSubtitle = document.getElementById('section-subtitle');
+
+            switch(tabId) {
+                case 'menu':
+                    hTitle.innerText = "Menú y Armado de Pizza";
+                    hSubtitle.innerText = "Escoge el tamaño de tu masa, agrega tus ingredientes favoritos y ordena";
+                    break;
+                case 'combos':
+                    hTitle.innerText = "Combos y Promociones";
+                    hSubtitle.innerText = "Ahorra y disfruta con nuestros paquetes familiares especiales";
+                    break;
+                case 'chat':
+                    hTitle.innerText = "Asistente Virtual Migelacho Bot";
+                    hSubtitle.innerText = "Chatea con nosotros para resolver tus dudas y armar tu orden perfecta";
+                    break;
+                case 'horario':
+                    hTitle.innerText = "Información General y Horarios";
+                    hSubtitle.innerText = "Direcciones físicas de nuestra pizzería y horarios de entrega a domicilio";
+                    break;
+            }
+
+            // Cerrar menú móvil automáticamente
+            if (window.innerWidth < 768) {
+                document.getElementById('nav-menu').classList.add('hidden');
+            }
+        }
+
+        // CONTROLADOR MENÚ MÓVIL
+        function setupMobileNav() {
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const navMenu = document.getElementById('nav-menu');
+            if (menuBtn && navMenu) {
+                menuBtn.addEventListener('click', () => {
+                    navMenu.classList.toggle('hidden');
+                });
+            }
+        }
+
+        // LÓGICA DEL PERSONALIZADOR DE PIZZAS
+        function updateCustomizerTotal() {
+            const sizeRadio = document.querySelector('input[name="base-size"]:checked');
+            if (!sizeRadio) return;
+
+            const [sizeName, sizePrice] = sizeRadio.value.split('-');
+            const basePrice = parseFloat(sizePrice);
+
+            // Contar adicionales
+            const checkboxes = document.querySelectorAll('.topping-chk:checked');
+            const extraPrice = checkboxes.length * 0.50;
+            const finalPrice = basePrice + extraPrice;
+
+            // Mostrar resumen
+            const toppings = Array.from(checkboxes).map(chk => chk.value);
+            const summaryText = toppings.length > 0 
+                ? `Base ${sizeName.charAt(0).toUpperCase() + sizeName.slice(1)} + ${toppings.join(', ')}`
+                : `Base ${sizeName.charAt(0).toUpperCase() + sizeName.slice(1)} (Queso y Salsa)`;
+
+            document.getElementById('customizer-summary').innerText = summaryText;
+            document.getElementById('customizer-price').innerText = `$${finalPrice.toFixed(2)}`;
+
+            // Resaltar el tamaño seleccionado en el diseño
+            document.querySelectorAll('input[name="base-size"]').forEach(radio => {
+                const parent = radio.parentElement;
+                if (radio.checked) {
+                    parent.className = "border-2 border-orange-500 bg-orange-50/50 p-4 rounded-2xl cursor-pointer flex flex-col justify-between hover:border-orange-500 transition-all relative";
+                } else {
+                    parent.className = "border border-stone-200 p-4 rounded-2xl cursor-pointer flex flex-col justify-between hover:border-orange-300 transition-all relative";
+                }
+            });
+        }
+
+        function scrollToCustomizer() {
+            const customizer = document.getElementById('pizza-customizer');
+            if (customizer) {
+                customizer.scrollIntoView({ behavior: 'smooth' });
+                // Efecto de parpadeo suave para indicar enfoque
+                customizer.classList.add('ring-2', 'ring-orange-500');
+                setTimeout(() => {
+                    customizer.classList.remove('ring-2', 'ring-orange-500');
+                }, 1500);
+            }
+        }
+
+        function addCustomPizzaToCart() {
+            const sizeRadio = document.querySelector('input[name="base-size"]:checked');
+            const [sizeName, sizePrice] = sizeRadio.value.split('-');
+            const basePrice = parseFloat(sizePrice);
+
+            const checkboxes = document.querySelectorAll('.topping-chk:checked');
+            const toppings = Array.from(checkboxes).map(chk => chk.value);
+            const finalPrice = basePrice + (checkboxes.length * 0.50);
+
+            const pizzaTitle = toppings.length > 0
+                ? `Pizza ${sizeName.charAt(0).toUpperCase() + sizeName.slice(1)} (+ ${toppings.join(', ')})`
+                : `Pizza ${sizeName.charAt(0).toUpperCase() + sizeName.slice(1)} Clásica`;
+
+            addToCart(pizzaTitle, finalPrice);
+
+            // Limpiar checkboxes
+            checkboxes.forEach(chk => chk.checked = false);
+            updateCustomizerTotal();
+            showToast("¡Pizza armada agregada al carrito con éxito!", "success");
+        }
+
+        // LÓGICA DEL CARRITO DE COMPRAS
+        function addToCart(itemName, price) {
+            // Verificar si ya existe el item
+            const existingItem = cart.find(item => item.name === itemName);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({
+                    name: itemName,
+                    price: price,
+                    quantity: 1
+                });
+            }
+
+            renderCart();
+            updateCartBadge();
+            showToast(`Se agregó "${itemName}" a tu pedido`, "success");
+        }
+
+        function updateCartBadge() {
+            const count = cart.reduce((total, item) => total + item.quantity, 0);
+            document.getElementById('cart-badge').innerText = count;
+        }
+
+        function toggleCartDrawer() {
+            const drawer = document.getElementById('cart-drawer');
+            if (drawer.classList.contains('hidden')) {
+                drawer.classList.remove('hidden');
+            } else {
+                drawer.classList.add('hidden');
+            }
+        }
+
+        function changeQuantity(itemName, delta) {
+            const item = cart.find(i => i.name === itemName);
+            if (!item) return;
+
+            item.quantity += delta;
+            if (item.quantity <= 0) {
+                cart = cart.filter(i => i.name !== itemName);
+            }
+
+            renderCart();
+            updateCartBadge();
+        }
+
+        function clearCart() {
+            cart = [];
+            renderCart();
+            updateCartBadge();
+            showToast("Carrito vaciado correctamente", "success");
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            container.innerHTML = '';
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center text-center h-full py-16 space-y-3">
+                        <div class="w-16 h-16 bg-stone-100 text-stone-400 rounded-full flex items-center justify-center">
+                            <i data-lucide="shopping-basket" class="w-8 h-8"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-stone-700">Tu cesta está vacía</h4>
+                            <p class="text-xs text-stone-400 mt-1">Explora la carta y agrega tus pizzas favoritas.</p>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('cart-subtotal').innerText = "$0.00";
+                document.getElementById('cart-total').innerText = "$0.00";
+                lucide.createIcons();
+                return;
+            }
+
+            let subtotal = 0;
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = "flex items-center justify-between p-4 bg-stone-50 border border-stone-200 rounded-2xl";
+                itemDiv.innerHTML = `
+                    <div class="space-y-1">
+                        <h5 class="font-bold text-stone-800 text-xs leading-snug">${item.name}</h5>
+                        <p class="text-[11px] font-black text-orange-600">$${item.price.toFixed(2)} c/u</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center border border-stone-200 bg-white rounded-lg overflow-hidden">
+                            <button onclick="changeQuantity('${item.name}', -1)" class="px-2 py-1 hover:bg-stone-100 text-stone-600 text-xs font-bold">-</button>
+                            <span class="px-3 py-1 text-xs font-black text-stone-800 bg-stone-50">${item.quantity}</span>
+                            <button onclick="changeQuantity('${item.name}', 1)" class="px-2 py-1 hover:bg-stone-100 text-stone-600 text-xs font-bold">+</button>
+                        </div>
+                        <span class="text-xs font-extrabold text-stone-800 min-w-[50px] text-right">$${itemTotal.toFixed(2)}</span>
+                    </div>
+                `;
+                container.appendChild(itemDiv);
+            });
+
+            document.getElementById('cart-subtotal').innerText = `$${subtotal.toFixed(2)}`;
+            document.getElementById('cart-total').innerText = `$${subtotal.toFixed(2)}`;
+        }
+
+        function checkoutOrder() {
+            if (cart.length === 0) {
+                showToast("Debes agregar al menos una pizza para procesar tu orden.", "error");
+                return;
+            }
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            // Modal de confirmación estilizado sin utilizar alerts
+            const overlay = document.createElement('div');
+            overlay.className = "fixed inset-0 bg-stone-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4";
+            overlay.innerHTML = `
+                <div class="bg-white rounded-3xl p-6 md:p-8 max-w-sm w-full text-center space-y-4 shadow-2xl">
+                    <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+                        <i data-lucide="check" class="w-10 h-10"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-stone-800">¡Pedido Enviado a Cocina!</h3>
+                        <p class="text-xs text-stone-500 mt-2">Tu pedido de un total de <strong>$${total.toFixed(2)}</strong> está siendo procesado por el Chef Migelacho. ¡Tiempo estimado: 25 minutos!</p>
+                    </div>
+                    <button id="close-checkout-modal" class="w-full py-3 bg-stone-950 text-white rounded-xl font-bold hover:bg-stone-800 transition-colors text-xs">
+                        Genial, ¡gracias!
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+            lucide.createIcons();
+
+            document.getElementById('close-checkout-modal').onclick = () => {
+                overlay.remove();
+                clearCart();
+                toggleCartDrawer();
+            };
+        }
+
+        // LÓGICA DEL CHAT BOT INTERACTIVO
+        function addChatMessage(sender, text) {
+            const chatBox = document.getElementById('chat-box');
+            const msgWrapper = document.createElement('div');
+            
+            const isUser = sender === 'user';
+            msgWrapper.className = `flex gap-4 max-w-2xl ${isUser ? 'ml-auto justify-end' : ''}`;
+
+            const bubbleBg = isUser ? 'bg-orange-500 text-white border-0' : 'bg-white border border-stone-200';
+            const titleColor = isUser ? 'text-orange-200' : 'text-orange-600';
+            const titleText = isUser ? 'TÚ' : 'Migelacho Bot';
+            const icon = isUser ? '👤' : '👨‍🍳';
+
+            // Reemplazar saltos de línea con etiquetas HTML para mejor formato
+            const formattedText = text.replace(/\n/g, '<br>');
+
+            msgWrapper.innerHTML = `
+                ${!isUser ? `<div class="w-10 h-10 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center flex-shrink-0 font-bold shadow-sm">${icon}</div>` : ''}
+                <div class="${bubbleBg} p-4 rounded-2xl shadow-sm">
+                    <span class="text-[10px] font-extrabold uppercase tracking-widest ${titleColor} block mb-1">${titleText}</span>
+                    <p class="text-sm leading-relaxed">${formattedText}</p>
+                </div>
+                ${isUser ? `<div class="w-10 h-10 rounded-2xl bg-orange-600 text-white flex items-center justify-center flex-shrink-0 font-bold shadow-sm">${icon}</div>` : ''}
+            `;
+
+            chatBox.appendChild(msgWrapper);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function handleChatSubmit(event) {
+            if (event) event.preventDefault();
+            const input = document.getElementById('chat-input');
+            const userMsg = input.value.trim();
+            if (!userMsg) return;
+
+            input.value = '';
+            addChatMessage('user', userMsg);
+            procesarMensajeChat(userMsg);
+        }
+
+        function quickMessage(text) {
+            addChatMessage('user', text);
+            procesarMensajeChat(text);
+        }
+
+        async function procesarMensajeChat(text) {
+            const textLower = text.toLowerCase();
+
+            // Mostrar burbuja de escritura simulada
+            const chatBox = document.getElementById('chat-box');
+            const typingDiv = document.createElement('div');
+            typingDiv.id = "chat-typing";
+            typingDiv.className = "flex gap-4 max-w-2xl";
+            typingDiv.innerHTML = `
+                <div class="w-10 h-10 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center flex-shrink-0 font-bold shadow-sm">👨‍🍳</div>
+                <div class="bg-white border border-stone-200 p-4 rounded-2xl shadow-sm flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 bg-orange-500 rounded-full animate-bounce" style="animation-delay: 0s"></span>
+                    <span class="w-2.5 h-2.5 bg-orange-500 rounded-full animate-bounce" style="animation-delay: 0.15s"></span>
+                    <span class="w-2.5 h-2.5 bg-orange-500 rounded-full animate-bounce" style="animation-delay: 0.3s"></span>
+                </div>
+            `;
+            chatBox.appendChild(typingDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // 1. Verificar si coincide con palabras clave directas del script de consola original
+            let matchResponse = null;
+            for (const clave in respuestasOffline) {
+                if (textLower.includes(clave)) {
+                    matchResponse = respuestasOffline[clave];
+                    break;
+                }
+            }
+
+            if (matchResponse) {
+                setTimeout(() => {
+                    document.getElementById('chat-typing').remove();
+                    addChatMessage('bot', matchResponse);
+                }, 400);
+                return;
+            }
+
+            // 2. Si no coincide con ninguna palabra clave, llamamos a la API de Gemini (con exponential backoff)
+            try {
+                const responseText = await callGeminiAPI(text);
+                document.getElementById('chat-typing').remove();
+                addChatMessage('bot', responseText);
+            } catch (error) {
+                document.getElementById('chat-typing').remove();
+                addChatMessage('bot', "Lo siento, mi conexión con el servidor de recetas se interrumpió un poco. Pero recuerda que puedes pedirme ver nuestro 'menú', 'combos' o revisar nuestro 'horario' en cualquier momento.");
+                showToast("Fallo de red en el Asistente IA", "error");
+            }
+        }
+
+        // PETICIÓN A GEMINI API CON BACKOFF EXPONENCIAL
+        async function callGeminiAPI(userQuery, retries = 5, delay = 1000) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+            const systemPrompt = "Eres Migelacho Bot, el carismático pizzero virtual de Pizzería Migelacho. Tu tono es italiano de caricatura pero muy amigable, entusiasmado por las pizzas. Explica las combinaciones de ingredientes, ayuda al cliente a decidir qué tamaño de pizza es mejor, y sé muy atento en español.";
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`API error code: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const aiText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (aiText) {
+                        return aiText;
+                    } else {
+                        throw new Error("Estructura de respuesta inválida");
+                    }
+                } catch (error) {
+                    if (i === retries - 1) throw error;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // SISTEMA DE NOTIFICACIONES TOAST (Móvil y Escritorio)
+        function showToast(message, type = "success") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `flex items-center gap-3 p-4 rounded-2xl shadow-lg border text-xs font-extrabold bg-white text-stone-800 transition-all duration-300 pointer-events-auto border-l-4 ${type === 'error' ? 'border-l-rose-500' : 'border-l-orange-500'}`;
+            
+            const iconName = type === 'error' ? 'alert-triangle' : 'sparkles';
+            const iconColor = type === 'error' ? 'text-rose-500' : 'text-orange-500';
+
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-5 h-5 ${iconColor}"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
